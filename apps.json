@@ -1,0 +1,112 @@
+{
+ "type": "pages",
+ "extension": "{ico:msx-white:access-time} {now:time:hh:mm}",
+ "background": "https://ravshan022.github.io/msx/img/bg.svg",
+ "transparent": 1,
+ "wrap": true,
+ "cache": false,
+ "pages": [
+  {
+   "wrap": true,
+   "transparent": 1,
+   "items": [
+    {
+     "type": "default",
+     "id": "youtube",
+     "layout": "0,1,4,2",
+     "focus": true,
+     "color": "transparent",
+     "image": "https://ravshan022.github.io/msx/img/youtube.svg",
+     "imageFiller": "cover",
+     "imageOverlay": 0,
+     "action": "system:lg:launch:youtube.leanback.v4",
+     "data": {
+      "properties": {
+       "from": "start"
+      }
+     }
+    },
+    {
+     "type": "default",
+     "id": "netflix",
+     "layout": "4,1,4,2",
+     "focus": false,
+     "color": "transparent",
+     "image": "https://ravshan022.github.io/msx/img/netflix.svg",
+     "imageFiller": "cover",
+     "imageOverlay": 0,
+     "action": "system:lg:launch:netflix",
+     "data": {
+      "properties": {
+       "from": "start"
+      }
+     }
+    },
+    {
+     "type": "default",
+     "id": "kinopoisk",
+     "layout": "8,1,4,2",
+     "focus": false,
+     "color": "transparent",
+     "image": "https://ravshan022.github.io/msx/img/kinopoisk.svg",
+     "imageFiller": "cover",
+     "imageOverlay": 0,
+     "action": "system:lg:launch:com.685631.3411",
+     "data": {
+      "properties": {
+       "from": "start"
+      }
+     }
+    },
+    {
+     "type": "default",
+     "id": "ivi",
+     "layout": "0,3,4,2",
+     "focus": false,
+     "color": "transparent",
+     "image": "https://ravshan022.github.io/msx/img/ivi.svg",
+     "imageFiller": "cover",
+     "imageOverlay": 0,
+     "action": "system:lg:launch:ivi",
+     "data": {
+      "properties": {
+       "from": "start"
+      }
+     }
+    },
+    {
+     "type": "default",
+     "id": "itv",
+     "layout": "4,3,4,2",
+     "focus": false,
+     "color": "transparent",
+     "image": "https://ravshan022.github.io/msx/img/itv.svg",
+     "imageFiller": "cover",
+     "imageOverlay": 0,
+     "action": "system:lg:launch:uz.itv.app",
+     "data": {
+      "properties": {
+       "from": "start"
+      }
+     }
+    },
+    {
+     "type": "default",
+     "id": "prime",
+     "layout": "8,3,4,2",
+     "focus": false,
+     "color": "transparent",
+     "image": "https://ravshan022.github.io/msx/img/prime.svg",
+     "imageFiller": "cover",
+     "imageOverlay": 0,
+     "action": "system:lg:launch:amazon",
+     "data": {
+      "properties": {
+       "from": "start"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}
