@@ -1,6 +1,6 @@
 {
  "name": "Старт",
- "version": "2.0.0",
- "parameter": "content:{PREFIX}{SERVER}/msx/apps.json",
+ "version": "2.1.0",
+ "parameter": "content:request:interaction:init@{PREFIX}{SERVER}/msx/ui.html",
  "welcome": "none"
 }

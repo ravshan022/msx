@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=1920">
 <title>Старт</title>
-<!-- Вид меню. Пульт и запуск приложений обрабатывает Media Station X, сюда приходит только номер выбранной плитки. -->
+<!-- Меню для Media Station X. Эта страница рисует экран и отдаёт приложению список невидимых кнопок (content()).
+     Пульт и запуск приложений обрабатывает Media Station X, сюда приходит номер выбранной плитки. -->
 <style>
   :root {
     --sky-top: #1b2450; --sky-mid: #6a5488; --sky-low: #f0a27c;
@@ -36,7 +37,7 @@
     position: absolute; left: 64px; top: 722px; width: 1792px; height: 270px; border-radius: 56px;
     background: rgba(255,255,255,.14); border: 2px solid rgba(255,255,255,.16);
   }
-  /* Место каждой плитки совпадает с ячейкой Media Station X (см. items() в menu.py) */
+  /* Место каждой плитки совпадает с ячейкой Media Station X (см. content()) */
   .tile { position: absolute; top: 770px; width: 264px; height: 154px; transform: scale(.86); transition: transform .2s cubic-bezier(.2,.8,.3,1); will-change: transform; }
   .tile.on { transform: scale(1); z-index: 2; }
   .tile.press { transform: scale(.92); transition-duration: .09s; }
@@ -77,22 +78,21 @@
 <div class="dock"></div>
 <div id="tiles"></div>
 
-<script src="//msx.benzac.de/js/tvx-plugin.min.js"></script>
 <script>
-// Порядок плиток должен совпадать с APPS в menu.py. Рисунки — на поле 264×154.
+// Состав и порядок плиток меняются здесь: app — идентификатор приложения webOS, рисунки — на поле 264×154.
 var T = 'text-anchor="middle" font-weight="800"';
 var TILES = [
-  { name: "YouTube", light: "#ff2a2a", bg: "#ffffff",
+  { name: "YouTube", app: "youtube.leanback.v4", light: "#ff2a2a", bg: "#ffffff",
     art: '<rect x="30" y="56" width="62" height="43" rx="12" fill="#f00"/><path d="M54 66v23l20-11.500z" fill="#fff"/><text x="168" y="92" ' + T + ' font-size="38" letter-spacing="-1.500" fill="#161616">YouTube</text>' },
-  { name: "Netflix", light: "#e50914", bg: "#0b0b0b",
+  { name: "Netflix", app: "netflix", light: "#e50914", bg: "#0b0b0b",
     art: '<g transform="translate(42 54)" fill="none" stroke="#e50914" stroke-width="9.500" stroke-linejoin="bevel"><path d="M5 46V0L24 46V0M39 0V46M39 4.750H56M39 23H54M39 41.250H56M62 4.750H84M73 0V46M92 0V46M92 4.750H110M92 23H107M118 0V41.250H135M144 0V46M153 0L176 46M176 0L153 46"/></g>' },
-  { name: "Кинопоиск", light: "#ff6a00", bg: "linear-gradient(135deg,#33190a,#0c0c0c 72%)",
+  { name: "Кинопоиск", app: "com.685631.3411", light: "#ff6a00", bg: "linear-gradient(135deg,#33190a,#0c0c0c 72%)",
     art: '<defs><linearGradient id="kp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb000"/><stop offset="1" stop-color="#ff4d00"/></linearGradient></defs><circle cx="132" cy="58" r="31" fill="url(#kp)"/><path d="M122 40V76M144 41L123 58L146 76" fill="none" stroke="#140b05" stroke-width="8.500"/><text x="132" y="126" ' + T + ' font-size="30" letter-spacing="-.500" fill="#fff">Кинопоиск</text>' },
-  { name: "Иви", light: "#ff1f5a", bg: "linear-gradient(135deg,#ff3b6d,#d6003b)",
+  { name: "Иви", app: "ivi", light: "#ff1f5a", bg: "linear-gradient(135deg,#ff3b6d,#d6003b)",
     art: '<g transform="translate(62 50)" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0V54L32 0V54M58 27H76A13.500 13.500 0 0 0 76 0H58V54H79A13.500 13.500 0 0 0 79 27M108 0V54L140 0V54"/></g>' },
-  { name: "iTV", light: "#55c234", bg: "linear-gradient(135deg,#17211a,#0c100d)",
+  { name: "iTV", app: "uz.itv.app", light: "#55c234", bg: "linear-gradient(135deg,#17211a,#0c100d)",
     art: '<g transform="translate(78 44) skewX(-12)" fill="none" stroke="#5bd138" stroke-width="15"><path d="M16 24V66M16 2V15M50 2V52Q50 59 57 59H68M36 24H68M82 17L102 60L122 17" stroke-linejoin="bevel"/></g>' },
-  { name: "Prime Video", light: "#1a98ff", bg: "linear-gradient(135deg,#1ea0ff,#0561cf)",
+  { name: "Prime Video", app: "amazon", light: "#1a98ff", bg: "linear-gradient(135deg,#1ea0ff,#0561cf)",
     art: '<text x="132" y="70" ' + T + ' font-size="40" letter-spacing="-1" fill="#fff">prime</text><text x="132" y="104" ' + T + ' font-size="36" letter-spacing="-1" fill="#fff">video</text><path d="M88 117Q130 139 172 119" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M162 114L176 115L171 128" fill="none" stroke="#fff" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/>' }
 ];
 
@@ -145,21 +145,43 @@ setInterval(tick, 5000);
 focus(0);
 setTimeout(function () { document.body.className = ""; }, 1000);
 
-if (window.parent !== window && window.TVXInteractionPlugin) {
-  TVXPluginTools.onReady(function () {
-    TVXInteractionPlugin.setupHandler({
-      init: function () {},
-      ready: function () {},
-      handleRequest: function (id, data, callback) { callback(null); },
-      handleData: function (data) {
-        var pressed = /^press:(\d)$/.exec(data && data.message || ""), d = data && (data.data || data);
-        if (pressed) press(+pressed[1]);
-        else if (d && typeof d.focus === "number") focus(d.focus);
-      },
-      handleEvent: function (data) { if (data.event === "app:resume") tick(); }
+function content() {
+  return {
+    type: "list", transparent: 1, wrap: true, cache: false,  // list, а не pages: так внизу нет точки
+    dictionary: location.href.replace(/[^\/]*([?#].*)?$/, "") + "ru.json",
+    template: { type: "default", layout: "0,0,2,1", area: "0,4,12,1", offset: "0,0.35,0,0.24", color: "transparent", enumerate: false },
+    items: TILES.map(function (t, i) {
+      return {
+        id: "tile" + i, focus: i === 0,
+        selection: { action: "interaction:commit", data: { focus: i } },
+        action: "[interaction:commit:message:press:" + i + "|system:lg:launch:" + t.app + "]",
+        data: { properties: { from: "start" } }  // с пустыми параметрами телевизор отвечает «invalid parameters»
+      };
+    })
+  };
+}
+
+if (window.parent !== window) {
+  // Связь с Media Station X подключается после отрисовки, чтобы экран появлялся сразу
+  var link = document.createElement("script");
+  link.src = "//msx.benzac.de/js/tvx-plugin.min.js";
+  link.onload = function () {
+    TVXPluginTools.onReady(function () {
+      TVXInteractionPlugin.setupHandler({
+        init: function () {},
+        ready: function () {},
+        handleRequest: function (id, data, callback) { callback(id === "init" ? content() : null); },
+        handleData: function (data) {
+          var pressed = /^press:(\d)$/.exec(data && data.message || ""), d = data && (data.data || data);
+          if (pressed) press(+pressed[1]);
+          else if (d && typeof d.focus === "number") focus(d.focus);
+        },
+        handleEvent: function (data) { if (data.event === "app:resume") tick(); }
+      });
+      TVXInteractionPlugin.init();
     });
-    TVXInteractionPlugin.init();
-  });
+  };
+  document.body.appendChild(link);
 } else {
   // Просмотр в обычном браузере: стрелки и Enter
   document.addEventListener("keydown", function (e) {
