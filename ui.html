@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>Старт</title>
+<!-- Вид меню. Пульт и запуск приложений обрабатывает Media Station X, сюда приходит только номер выбранной плитки. -->
+<style>
+  :root {
+    --sky-top: #1b2450; --sky-mid: #6a5488; --sky-low: #f0a27c;
+    --sun: #ffe0b4; --halo: .6; --r1: #7d6a94; --r2: #4d4674; --r3: #2a2c54; --r4: #121733;
+  }
+  .morning { --sky-top: #4f86c6; --sky-mid: #a5c8e8; --sky-low: #ffe1bd; --sun: #fff6de; --r1: #94aec8; --r2: #6387aa; --r3: #3a5f82; --r4: #183049; }
+  .day     { --sky-top: #1f63b0; --sky-mid: #6dabde; --sky-low: #d3eaf6; --sun: #ffffff; --r1: #86adc4; --r2: #51849a; --r3: #2c5f70; --r4: #123440; }
+  .night   { --sky-top: #03050d; --sky-mid: #0b1330; --sky-low: #2a3768; --sun: #e6ecff; --halo: .28; --r1: #202b57; --r2: #151e42; --r3: #0c132d; --r4: #060918; }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { width: 100%; height: 100%; overflow: hidden; background: #060918; }
+  body {
+    position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; transform-origin: 0 0;
+    font-family: "LG Smart UI", Roboto, -apple-system, "Helvetica Neue", Arial, sans-serif; color: #fff;
+  }
+  .full { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+
+  .scene, .dock, .clock { will-change: transform; }  /* отдельные слои: телевизор не перерисовывает их при каждом нажатии */
+  /* Мягкий свет цвета приложения: у каждого свой готовый маленький слой, растянутый в 4 раза. Рисовать его на ходу ТВ не успевает */
+  .light { position: absolute; left: 0; top: 0; width: 480px; height: 270px; transform: scale(4); transform-origin: 0 0; will-change: transform, opacity; opacity: 0; transition: opacity .45s ease-out; }
+  .light.on { opacity: .45; }
+
+  .clock { position: absolute; left: 108px; top: 84px; text-shadow: 0 2px 18px rgba(0,0,0,.35); }
+  .date { font-size: 34px; font-weight: 600; opacity: .9; }
+  .date::first-letter { text-transform: uppercase; }
+  .time { margin: 2px 0 0 -6px; font-size: 168px; line-height: 1.08; font-weight: 600; letter-spacing: -4px; }
+
+  .dock {
+    position: absolute; left: 64px; top: 722px; width: 1792px; height: 270px; border-radius: 56px;
+    background: rgba(255,255,255,.14); border: 2px solid rgba(255,255,255,.16);
+  }
+  /* Место каждой плитки совпадает с ячейкой Media Station X (см. items() в menu.py) */
+  .tile { position: absolute; top: 770px; width: 264px; height: 154px; transform: scale(.86); transition: transform .2s cubic-bezier(.2,.8,.3,1); will-change: transform; }
+  .tile.on { transform: scale(1); z-index: 2; }
+  .tile.press { transform: scale(.92); transition-duration: .09s; }
+  .face { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 26px; overflow: hidden; }
+  .face svg { position: absolute; left: 0; top: 0; width: 264px; height: 154px; }
+  .shadow { will-change: opacity; position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 26px; box-shadow: 0 26px 46px rgba(0,0,0,.55); opacity: 0; transition: opacity .2s; }
+  .tile.on .shadow { opacity: 1; }
+  .name { will-change: opacity; position: absolute; left: -40px; right: -40px; top: 168px; text-align: center; font-size: 27px; font-weight: 600; opacity: 0; transition: opacity .2s; text-shadow: 0 1px 8px rgba(0,0,0,.4); }
+  .tile.on .name { opacity: 1; }
+  .warm .light, .warm .shadow, .warm .name { opacity: .01; }  /* первую секунду: телевизор заранее готовит слои, иначе первый показ дёргается */
+</style>
+</head>
+<body class="warm">
+<svg class="full scene" viewBox="0 0 1920 1080" aria-hidden="true">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style="stop-color:var(--sky-top)"/><stop offset=".42" style="stop-color:var(--sky-mid)"/><stop offset=".68" style="stop-color:var(--sky-low)"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop offset="0" style="stop-color:var(--sun)" stop-opacity="1"/><stop offset=".35" style="stop-color:var(--sun)" stop-opacity=".42"/>
+      <stop offset=".7" style="stop-color:var(--sun)" stop-opacity=".1"/><stop offset="1" style="stop-color:var(--sun)" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-opacity=".28"/><stop offset=".4" stop-opacity="0"/><stop offset=".52" stop-opacity="0"/><stop offset="1" stop-opacity=".62"/>
+    </linearGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#sky)"/>
+  <circle cx="1390" cy="350" r="400" fill="url(#halo)" style="opacity:var(--halo)"/>
+  <circle cx="1390" cy="350" r="50" style="fill:var(--sun)"/>
+  <path style="fill:var(--r1)" d="M0 585 C60 570 95 535 140 528 S215 568 265 560 S365 478 420 468 S500 520 545 525 S640 462 700 448 S790 500 840 498 S985 398 1050 388 S1150 470 1210 478 S1330 438 1385 430 S1480 500 1535 506 S1680 446 1735 442 S1860 515 1920 520 V1080 H0Z"/>
+  <path style="fill:var(--r2)" d="M0 660 C90 640 130 608 200 602 S320 652 390 645 S520 572 600 566 S730 630 810 628 S930 586 1000 584 S1120 640 1190 634 S1310 548 1380 542 S1500 618 1580 622 S1720 578 1790 576 S1880 620 1920 628 V1080 H0Z"/>
+  <path style="fill:var(--r3)" d="M0 770 C220 690 420 790 660 735 S1080 690 1300 745 S1700 700 1920 765 V1080 H0Z"/>
+  <path style="fill:var(--r4)" d="M0 870 C300 800 620 890 960 845 S1620 820 1920 875 V1080 H0Z"/>
+  <rect width="1920" height="1080" fill="url(#shade)"/>
+</svg>
+<div id="lights"></div>
+<div class="clock"><div class="date" id="date"></div><div class="time" id="time"></div></div>
+<div class="dock"></div>
+<div id="tiles"></div>
+
+<script src="//msx.benzac.de/js/tvx-plugin.min.js"></script>
+<script>
+// Порядок плиток должен совпадать с APPS в menu.py. Рисунки — на поле 264×154.
+var T = 'text-anchor="middle" font-weight="800"';
+var TILES = [
+  { name: "YouTube", light: "#ff2a2a", bg: "#ffffff",
+    art: '<rect x="30" y="56" width="62" height="43" rx="12" fill="#f00"/><path d="M54 66v23l20-11.500z" fill="#fff"/><text x="168" y="92" ' + T + ' font-size="38" letter-spacing="-1.500" fill="#161616">YouTube</text>' },
+  { name: "Netflix", light: "#e50914", bg: "#0b0b0b",
+    art: '<g transform="translate(42 54)" fill="none" stroke="#e50914" stroke-width="9.500" stroke-linejoin="bevel"><path d="M5 46V0L24 46V0M39 0V46M39 4.750H56M39 23H54M39 41.250H56M62 4.750H84M73 0V46M92 0V46M92 4.750H110M92 23H107M118 0V41.250H135M144 0V46M153 0L176 46M176 0L153 46"/></g>' },
+  { name: "Кинопоиск", light: "#ff6a00", bg: "linear-gradient(135deg,#33190a,#0c0c0c 72%)",
+    art: '<defs><linearGradient id="kp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb000"/><stop offset="1" stop-color="#ff4d00"/></linearGradient></defs><circle cx="132" cy="58" r="31" fill="url(#kp)"/><path d="M122 40V76M144 41L123 58L146 76" fill="none" stroke="#140b05" stroke-width="8.500"/><text x="132" y="126" ' + T + ' font-size="30" letter-spacing="-.500" fill="#fff">Кинопоиск</text>' },
+  { name: "Иви", light: "#ff1f5a", bg: "linear-gradient(135deg,#ff3b6d,#d6003b)",
+    art: '<g transform="translate(62 50)" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0V54L32 0V54M58 27H76A13.500 13.500 0 0 0 76 0H58V54H79A13.500 13.500 0 0 0 79 27M108 0V54L140 0V54"/></g>' },
+  { name: "iTV", light: "#55c234", bg: "linear-gradient(135deg,#17211a,#0c100d)",
+    art: '<g transform="translate(78 44) skewX(-12)" fill="none" stroke="#5bd138" stroke-width="15"><path d="M16 24V66M16 2V15M50 2V52Q50 59 57 59H68M36 24H68M82 17L102 60L122 17" stroke-linejoin="bevel"/></g>' },
+  { name: "Prime Video", light: "#1a98ff", bg: "linear-gradient(135deg,#1ea0ff,#0561cf)",
+    art: '<text x="132" y="70" ' + T + ' font-size="40" letter-spacing="-1" fill="#fff">prime</text><text x="132" y="104" ' + T + ' font-size="36" letter-spacing="-1" fill="#fff">video</text><path d="M88 117Q130 139 172 119" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M162 114L176 115L171 128" fill="none" stroke="#fff" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/>' }
+];
+
+var $ = function (id) { return document.getElementById(id); };
+var tiles = [], lights = [], current = -1;
+
+TILES.forEach(function (t, i) {
+  var el = document.createElement("div");
+  el.className = "tile";
+  el.style.left = 108 + i * 288 + "px";
+  el.innerHTML = '<div class="shadow"></div><div class="face" style="background:' + t.bg + '"><svg viewBox="0 0 264 154">' + t.art + '</svg></div><div class="name">' + t.name + "</div>";
+  $("tiles").appendChild(el);
+  tiles.push(el);
+  var light = document.createElement("div");
+  light.className = "light";
+  light.style.background = "radial-gradient(225px 140px at " + (60 + i * 72) + "px 215px, " + t.light + ", rgba(0,0,0,0) 100%)";
+  $("lights").appendChild(light);
+  lights.push(light);
+});
+
+function focus(i) {
+  if (i === current || !tiles[i]) return;
+  if (current >= 0) { tiles[current].className = "tile"; lights[current].className = "light"; }
+  tiles[i].className = "tile on";
+  lights[i].className = "light on";
+  current = i;
+}
+
+function press(i) {
+  focus(i);
+  tiles[i].className = "tile on press";
+  setTimeout(function () { if (current === i) tiles[i].className = "tile on"; }, 160);
+}
+
+var DAYS = ["воскресенье", "понедельник", "вторник", "среда", "четверг", "пятница", "суббота"];
+var MONTHS = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
+function tick() {
+  var d = new Date(), h = d.getHours(), m = d.getMinutes();
+  $("time").textContent = h + ":" + (m < 10 ? "0" : "") + m;
+  $("date").textContent = DAYS[d.getDay()] + ", " + d.getDate() + " " + MONTHS[d.getMonth()];
+  var part = /[?&]part=(\w+)/.exec(location.search);  // ?part=night — посмотреть другое время суток
+  document.documentElement.className = part ? part[1] : h >= 6 && h < 11 ? "morning" : h >= 11 && h < 16 ? "day" : h >= 16 && h < 21 ? "evening" : "night";
+}
+
+function fit() { document.body.style.transform = "scale(" + innerWidth / 1920 + "," + innerHeight / 1080 + ")"; }
+window.addEventListener("resize", fit);
+fit();
+tick();
+setInterval(tick, 5000);
+focus(0);
+setTimeout(function () { document.body.className = ""; }, 1000);
+
+if (window.parent !== window && window.TVXInteractionPlugin) {
+  TVXPluginTools.onReady(function () {
+    TVXInteractionPlugin.setupHandler({
+      init: function () {},
+      ready: function () {},
+      handleRequest: function (id, data, callback) { callback(null); },
+      handleData: function (data) {
+        var pressed = /^press:(\d)$/.exec(data && data.message || ""), d = data && (data.data || data);
+        if (pressed) press(+pressed[1]);
+        else if (d && typeof d.focus === "number") focus(d.focus);
+      },
+      handleEvent: function (data) { if (data.event === "app:resume") tick(); }
+    });
+    TVXInteractionPlugin.init();
+  });
+} else {
+  // Просмотр в обычном браузере: стрелки и Enter
+  document.addEventListener("keydown", function (e) {
+    if (e.keyCode === 37) focus((current + 5) % 6);
+    if (e.keyCode === 39) focus((current + 1) % 6);
+    if (e.keyCode === 13) press(current);
+  });
+}
+</script>
+</body>
+</html>

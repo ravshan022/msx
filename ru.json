@@ -1,0 +1,18 @@
+{
+ "name": "Старт",
+ "version": "1.0.0",
+ "language": "ru",
+ "properties": {
+  "caption:menu": " ",
+  "caption:options": " ",
+  "label:menu": "Меню",
+  "label:home": "На главную",
+  "label:player": "Плеер",
+  "label:settings": "Настройки",
+  "label:exit": "Выход",
+  "label:no_video_audio_loaded": "Не используется",
+  "label:yes": "Да",
+  "label:no": "Нет",
+  "message:exit_info": "Закрыть меню?"
+ }
+}

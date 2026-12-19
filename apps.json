@@ -1,112 +1,113 @@
 {
- "type": "pages",
- "extension": "{ico:msx-white:access-time} {now:time:hh:mm}",
- "background": "https://ravshan022.github.io/msx/img/bg.svg",
+ "type": "list",
  "transparent": 1,
  "wrap": true,
  "cache": false,
- "pages": [
+ "dictionary": "https://ravshan022.github.io/msx/ru.json",
+ "template": {
+  "type": "default",
+  "layout": "0,0,2,1",
+  "area": "0,4,12,1",
+  "offset": "0,0.35,0,0.24",
+  "color": "transparent",
+  "enumerate": false
+ },
+ "items": [
   {
-   "wrap": true,
-   "transparent": 1,
-   "items": [
-    {
-     "type": "default",
-     "id": "youtube",
-     "layout": "0,1,4,2",
-     "focus": true,
-     "color": "transparent",
-     "image": "https://ravshan022.github.io/msx/img/youtube.svg",
-     "imageFiller": "cover",
-     "imageOverlay": 0,
-     "action": "system:lg:launch:youtube.leanback.v4",
-     "data": {
-      "properties": {
-       "from": "start"
-      }
-     }
-    },
-    {
-     "type": "default",
-     "id": "netflix",
-     "layout": "4,1,4,2",
-     "focus": false,
-     "color": "transparent",
-     "image": "https://ravshan022.github.io/msx/img/netflix.svg",
-     "imageFiller": "cover",
-     "imageOverlay": 0,
-     "action": "system:lg:launch:netflix",
-     "data": {
-      "properties": {
-       "from": "start"
-      }
-     }
-    },
-    {
-     "type": "default",
-     "id": "kinopoisk",
-     "layout": "8,1,4,2",
-     "focus": false,
-     "color": "transparent",
-     "image": "https://ravshan022.github.io/msx/img/kinopoisk.svg",
-     "imageFiller": "cover",
-     "imageOverlay": 0,
-     "action": "system:lg:launch:com.685631.3411",
-     "data": {
-      "properties": {
-       "from": "start"
-      }
-     }
-    },
-    {
-     "type": "default",
-     "id": "ivi",
-     "layout": "0,3,4,2",
-     "focus": false,
-     "color": "transparent",
-     "image": "https://ravshan022.github.io/msx/img/ivi.svg",
-     "imageFiller": "cover",
-     "imageOverlay": 0,
-     "action": "system:lg:launch:ivi",
-     "data": {
-      "properties": {
-       "from": "start"
-      }
-     }
-    },
-    {
-     "type": "default",
-     "id": "itv",
-     "layout": "4,3,4,2",
-     "focus": false,
-     "color": "transparent",
-     "image": "https://ravshan022.github.io/msx/img/itv.svg",
-     "imageFiller": "cover",
-     "imageOverlay": 0,
-     "action": "system:lg:launch:uz.itv.app",
-     "data": {
-      "properties": {
-       "from": "start"
-      }
-     }
-    },
-    {
-     "type": "default",
-     "id": "prime",
-     "layout": "8,3,4,2",
-     "focus": false,
-     "color": "transparent",
-     "image": "https://ravshan022.github.io/msx/img/prime.svg",
-     "imageFiller": "cover",
-     "imageOverlay": 0,
-     "action": "system:lg:launch:amazon",
-     "data": {
-      "properties": {
-       "from": "start"
-      }
-     }
+   "id": "youtube",
+   "focus": true,
+   "selection": {
+    "action": "interaction:load:https://ravshan022.github.io/msx/ui.html",
+    "data": {
+     "focus": 0
     }
-   ]
+   },
+   "action": "[interaction:commit:message:press:0|system:lg:launch:youtube.leanback.v4]",
+   "data": {
+    "properties": {
+     "from": "start"
+    }
+   }
+  },
+  {
+   "id": "netflix",
+   "focus": false,
+   "selection": {
+    "action": "interaction:load:https://ravshan022.github.io/msx/ui.html",
+    "data": {
+     "focus": 1
+    }
+   },
+   "action": "[interaction:commit:message:press:1|system:lg:launch:netflix]",
+   "data": {
+    "properties": {
+     "from": "start"
+    }
+   }
+  },
+  {
+   "id": "kinopoisk",
+   "focus": false,
+   "selection": {
+    "action": "interaction:load:https://ravshan022.github.io/msx/ui.html",
+    "data": {
+     "focus": 2
+    }
+   },
+   "action": "[interaction:commit:message:press:2|system:lg:launch:com.685631.3411]",
+   "data": {
+    "properties": {
+     "from": "start"
+    }
+   }
+  },
+  {
+   "id": "ivi",
+   "focus": false,
+   "selection": {
+    "action": "interaction:load:https://ravshan022.github.io/msx/ui.html",
+    "data": {
+     "focus": 3
+    }
+   },
+   "action": "[interaction:commit:message:press:3|system:lg:launch:ivi]",
+   "data": {
+    "properties": {
+     "from": "start"
+    }
+   }
+  },
+  {
+   "id": "itv",
+   "focus": false,
+   "selection": {
+    "action": "interaction:load:https://ravshan022.github.io/msx/ui.html",
+    "data": {
+     "focus": 4
+    }
+   },
+   "action": "[interaction:commit:message:press:4|system:lg:launch:uz.itv.app]",
+   "data": {
+    "properties": {
+     "from": "start"
+    }
+   }
+  },
+  {
+   "id": "prime",
+   "focus": false,
+   "selection": {
+    "action": "interaction:load:https://ravshan022.github.io/msx/ui.html",
+    "data": {
+     "focus": 5
+    }
+   },
+   "action": "[interaction:commit:message:press:5|system:lg:launch:amazon]",
+   "data": {
+    "properties": {
+     "from": "start"
+    }
+   }
   }
  ]
 }
